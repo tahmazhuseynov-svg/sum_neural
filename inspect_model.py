@@ -58,8 +58,6 @@ with open("dataset.json") as f:
     data = json.load(f)
 X = torch.tensor([[d["a"] / IN_SCALE, d["b"] / IN_SCALE] for d in data], dtype=torch.float32)
 with torch.no_grad():
-    _, z1, h1, z2, h2, _ = forward_trace(X[:, 0:1].T[0] * IN_SCALE, X[:, 1:2].T[0] * IN_SCALE) \
-        if False else (None, *[None] * 5)
     z1 = lin[0](X); h1 = torch.relu(z1)
     z2 = lin[1](h1); h2 = torch.relu(z2)
 
@@ -71,3 +69,4 @@ for title, h in [("Layer1", h1), ("Layer2", h2)]:
         pct = (col > 0).float().mean().item() * 100
         flag = "  <-- OLU (hec tetiklenmir)" if pct == 0 else ("  <-- hemise aktiv (xetti)" if pct == 100 else "")
         print(f"  N{i}: {pct:6.1f}% | {col.mean().item():.4f} | {col.max().item():.4f}{flag}")
+
